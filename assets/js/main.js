@@ -143,7 +143,8 @@
   function applyConsent(consent) {
     updateGoogleConsent(consent);
     document.dispatchEvent(new CustomEvent('jl:consent-updated', { detail: consent }));
-    if (consent.analytics || consent.marketing) loadGoogleTagManager();
+    // Consent Mode v2 avançado: a tag carrega sempre; sem aceite, o Google só recebe sinais sem cookie (conversão modelada).
+    loadGoogleTagManager();
   }
 
   function updateGoogleConsent(consent) {
@@ -192,9 +193,13 @@
   }
 
   var existingConsent = getConsent();
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+  window.gtag('set', 'url_passthrough', true);
   if (existingConsent) {
     applyConsent(existingConsent);
   } else {
+    applyConsent({ necessary: true, analytics: false, marketing: false });
     showBanner();
   }
 
